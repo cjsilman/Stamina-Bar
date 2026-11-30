@@ -11,9 +11,9 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
-@Mod(value = StaminaBarMod.MODID, dist = Dist.CLIENT)
+@Mod(value = StaminaBarMod.MOD_ID, dist = Dist.CLIENT)
 // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-@EventBusSubscriber(modid = StaminaBarMod.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = StaminaBarMod.MOD_ID, value = Dist.CLIENT)
 public class StaminaBarModClient {
     public StaminaBarModClient(ModContainer container) {
         // Allows NeoForge to create a config screen for this mod's configs.

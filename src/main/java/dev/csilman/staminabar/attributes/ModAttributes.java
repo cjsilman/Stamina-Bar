@@ -23,6 +23,42 @@ public class ModAttributes {
                     1024.0d
             ));
 
+    public static final Holder<Attribute> STAMINA_REGEN = ATTRIBUTES.register(
+            "stamina_regen",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_regen",
+                    0.4d,
+                    0,
+                    1024.0d
+            ));
+
+    public static final Holder<Attribute> STAMINA_DRAIN = ATTRIBUTES.register(
+            "stamina_drain",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_drain",
+                    0.5d,
+                    0,
+                    1024.0d
+            ));
+
+    public static final Holder<Attribute> STAMINA_REGEN_DELAY = ATTRIBUTES.register(
+            "stamina_regen_delay",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_regen_delay",
+                    20,
+                    0,
+                    1024
+            ));
+
+    public static final Holder<Attribute> STAMINA_RECOVER_PERCENT = ATTRIBUTES.register(
+            "stamina_recover_percent",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_recover_percent",
+                    20.0d,
+                    0,
+                    100.0d
+            ));
+
     public static void register(IEventBus eventBus) {
         ATTRIBUTES.register(eventBus);
     }

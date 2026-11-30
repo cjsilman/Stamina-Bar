@@ -14,7 +14,18 @@ public class StaminaDataHandler {
         if (!player.hasData(ModData.STAMINA_DATA))
         {
             // Only set to default data when the player doesn't already have something locally stored.
-            player.setData(ModData.STAMINA_DATA, new StaminaData(Config.DEFAULT_STAMINA.get(), Config.DEFAULT_MAX_STAMINA.get()));
+            player.setData(
+                    ModData.STAMINA_DATA,
+                    new StaminaData(
+                            Config.DEFAULT_STAMINA.get(),
+                            Config.DEFAULT_MAX_STAMINA.get(),
+                            Config.DEFAULT_STAMINA_REGEN.get(),
+                            Config.DEFAULT_STAMINA_DRAIN.get(),
+                            Config.DEFAULT_REGEN_DELAY.get(),
+                            Config.DEFAULT_RECOVER_PERCENT.get()
+                    )
+            );
+
             syncAttributes(player);
             applyStats(player);
         }
@@ -27,6 +38,26 @@ public class StaminaDataHandler {
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.MAX_STAMINA),
                 String.format("[%s] Player attribute MAX_STAMINA is null", StaminaBarMod.MOD_ID)
+        ).setBaseValue(playerData.baseMaxStamina());
+
+        Objects.requireNonNull(
+                player.getAttribute(ModAttributes.STAMINA_REGEN),
+                String.format("[%s] Player attribute STAMINA_REGEN is null", StaminaBarMod.MOD_ID)
+        ).setBaseValue(playerData.baseMaxStamina());
+
+        Objects.requireNonNull(
+                player.getAttribute(ModAttributes.STAMINA_DRAIN),
+                String.format("[%s] Player attribute STAMINA_DRAIN is null", StaminaBarMod.MOD_ID)
+        ).setBaseValue(playerData.baseMaxStamina());
+
+        Objects.requireNonNull(
+                player.getAttribute(ModAttributes.STAMINA_REGEN_DELAY),
+                String.format("[%s] Player attribute STAMINA_REGEN_DELAY is null", StaminaBarMod.MOD_ID)
+        ).setBaseValue(playerData.baseMaxStamina());
+
+        Objects.requireNonNull(
+                player.getAttribute(ModAttributes.STAMINA_RECOVER_PERCENT),
+                String.format("[%s] Player attribute STAMINA_RECOVER_PERCENT is null", StaminaBarMod.MOD_ID)
         ).setBaseValue(playerData.baseMaxStamina());
     }
 

@@ -16,5 +16,21 @@ public class Config {
             .comment("Default starting max stamina for players (doesn't change existing players)")
             .defineInRange("defaultMaxStamina", 100.0d, 0, Double.MAX_VALUE);
 
+    public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_REGEN = BUILDER
+            .comment("Default starting stamina regen for players (doesn't change existing players)")
+            .defineInRange("defaultStaminaRegen", 0.4d, 0, Double.MAX_VALUE);
+
+    public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_DRAIN = BUILDER
+            .comment("Default starting stamina regen for players (doesn't change existing players)")
+            .defineInRange("defaultStaminaDrain", 0.5d, 0, Double.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue DEFAULT_REGEN_DELAY = BUILDER
+            .comment("Represents the X amount of ticks required before regen starts once done sprinting (doesn't change existing players)")
+            .defineInRange("defaultStaminaRegen", 20, 0, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.DoubleValue DEFAULT_RECOVER_PERCENT = BUILDER
+            .comment("Represents the amount of stamina that needs to be recovered inorder to sprint again once totally drained")
+            .defineInRange("defaultStaminaRegen", 0.2d, 0, Double.MAX_VALUE);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -1,5 +1,6 @@
 package dev.csilman.staminabar;
 
+import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.dataattachment.ModData;
 import org.slf4j.Logger;
 
@@ -30,6 +31,7 @@ public class StaminaBarMod {
         modEventBus.addListener(this::commonSetup);
 
         ModData.register(modEventBus);
+        ModAttributes.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.

@@ -48,7 +48,7 @@ public class ModClientEvents {
                     }
 
                     int xPos = guiGraphics.guiWidth() / 2 - (64);
-                    int yPos = guiGraphics.guiHeight() - 64 + 3;
+                    int yPos = guiGraphics.guiHeight() - 48;
                     int textureWidth = 101;
                     int textureHeight = 5;
                     // Copied from Minecraft's Gui.class for its experience bar rendering

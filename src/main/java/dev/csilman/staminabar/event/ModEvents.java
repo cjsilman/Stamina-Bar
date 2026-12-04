@@ -93,6 +93,8 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
+        // TODO Currently no regen delay when stopping sprinting, but there is for exhaust
+        // TODO Feels a bit clunky, need to add regen delay to all sprinting instances
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -133,7 +135,9 @@ public class ModEvents {
         // SPRINT PREVENTION
         if (newExhausted && player.isSprinting())
         {
+            // Stops current player sprinting
             player.setSprinting(false);
+            // Stopping from starting sprinting again is handled by LocalPlayerMixin
         }
 
         // UPDATE PLAYER DATA DETERMINATION

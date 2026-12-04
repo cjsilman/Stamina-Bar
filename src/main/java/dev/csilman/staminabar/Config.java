@@ -18,18 +18,22 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_REGEN = BUILDER
             .comment("Default starting stamina regen for players (doesn't change existing players)")
-            .defineInRange("defaultStaminaRegen", 0.4d, 0, Double.MAX_VALUE);
+            .comment("This determines how fast your stamina regenerates per tick while not sprinting")
+            .defineInRange("defaultStaminaRegen", 0.01d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_DRAIN = BUILDER
             .comment("Default starting stamina regen for players (doesn't change existing players)")
+            .comment("This determines how fast your stamina stains per tick while sprinting")
             .defineInRange("defaultStaminaDrain", 0.5d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue DEFAULT_REGEN_DELAY = BUILDER
-            .comment("Represents the X amount of ticks required before regen starts once done sprinting (doesn't change existing players)")
+            .comment("Represents the X amount of ticks required before regen starts after stopping sprinting (doesn't change existing players)")
             .defineInRange("defaultStaminaRegen", 20, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_RECOVER_PERCENT = BUILDER
-            .comment("Represents the amount of stamina that needs to be recovered inorder to sprint again once totally drained")
+            .comment("Represents the % amount of stamina that needs to be recovered inorder to sprint again once totally drained")
+            .comment("e.g. If stamina reaches 0 and the value is 0.2, you need to recover 20% stamina to begin sprinting again")
+            .comment("Setting this to 0 disables any sort of sprinting delay, allowing you to sprint as soon as you gain more stamina")
             .defineInRange("defaultStaminaRegen", 0.2d, 0, Double.MAX_VALUE);
 
     static final ModConfigSpec SPEC = BUILDER.build();

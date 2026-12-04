@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.csilman.staminabar.StaminaBarMod;
+import dev.csilman.staminabar.dataattachment.AccessoryStaminaData;
 import dev.csilman.staminabar.dataattachment.ModData;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,9 +28,10 @@ public class DebugPrintStaminaCommandServer {
         ServerPlayer player = commandSourceStackCommandContext.getSource().getPlayerOrException();
 
         StaminaData stats = player.getData(ModData.STAMINA_DATA);
+        AccessoryStaminaData accessoryStats = player.getData(ModData.ACCESSORY_STAMINA_DATA);
 
         commandSourceStackCommandContext.getSource().sendSuccess(
-                () -> Component.literal("[SERVER] Stamina Data = " + stats),
+                () -> Component.literal("[SERVER] Stamina Data = " + stats + " Accessory " + accessoryStats),
                 true
         );
 

@@ -3,6 +3,7 @@ package dev.csilman.staminabar.event;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.command.DebugPrintStaminaCommandServer;
+import dev.csilman.staminabar.command.ResetPlayerStaminaStatsCommand;
 import dev.csilman.staminabar.dataattachment.ModData;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import dev.csilman.staminabar.util.StaminaDataHandler;
@@ -28,6 +29,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         new DebugPrintStaminaCommandServer(event.getDispatcher());
+        new ResetPlayerStaminaStatsCommand(event.getDispatcher());
 
         ConfigCommand.register(event.getDispatcher());
     }
@@ -57,28 +59,36 @@ public class ModEvents {
     public static void setPlayerStatsOnSpawn(PlayerEvent.PlayerLoggedInEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+            StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        }
     }
 
     @SubscribeEvent
     public static void setPlayerStatsOnDimensionChange(final PlayerEvent.PlayerChangedDimensionEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+            StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        }
     }
 
     @SubscribeEvent
     public static void setPlayerStatsOnClone(final PlayerEvent.Clone event) {
         // Only Server Side
         Player player = event.getEntity();
-        StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+            StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        }
     }
 
     @SubscribeEvent
     public static void setPlayerStatsOnRespawn(final PlayerEvent.PlayerRespawnEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+            StaminaDataHandler.setDefaultStaminaForPlayer(player);
+        }
     }
 
     @SubscribeEvent
@@ -89,21 +99,47 @@ public class ModEvents {
 
         StaminaData staminaData = player.getData(ModData.STAMINA_DATA);
         double newStamina = staminaData.stamina();
+        boolean newExhausted = staminaData.exhausted();
+        int newStaminaRegenDelayCounter = staminaData.regenDelay();
+
         double maxStamina = player.getAttributeValue(ModAttributes.MAX_STAMINA);
         double staminaRegen = player.getAttributeValue(ModAttributes.STAMINA_REGEN);
         double staminaRegenDelay = player.getAttributeValue(ModAttributes.STAMINA_REGEN_DELAY);
         double staminaRecoverPercent = player.getAttributeValue(ModAttributes.STAMINA_RECOVER_PERCENT);
 
+        // STAMINA REGENERATION AND DRAIN
         if (player.isSprinting()) {
             newStamina -= player.getAttributeValue(ModAttributes.STAMINA_DRAIN);
-        } else {
+        } else if (newStaminaRegenDelayCounter > 0) {
+            newStaminaRegenDelayCounter--;
+        }
+        else {
             newStamina += staminaRegen;
         }
         newStamina = Mth.clamp(newStamina, 0, maxStamina);
 
-        if (newStamina != staminaData.stamina()) {
-            StaminaDataHandler.updateStaminaData(player, newStamina, maxStamina);
-        } // else do nothing
+
+        // EXHAUSTION DETERMINATION
+        if (newStamina <= 0.0d) {
+            newExhausted = true;
+            if (newExhausted != staminaData.exhausted()) {
+                // Newly exhausted, start counter
+                newStaminaRegenDelayCounter = (int) staminaRegenDelay;
+            }
+        } else if (newExhausted && newStamina >= maxStamina * staminaRecoverPercent) {
+            newExhausted = false;
+        }
+
+        // SPRINT PREVENTION
+        if (newExhausted && player.isSprinting())
+        {
+            player.setSprinting(false);
+        }
+
+        // UPDATE PLAYER DATA DETERMINATION
+        if (newStamina != staminaData.stamina() || newExhausted != staminaData.exhausted() || newStaminaRegenDelayCounter != staminaData.regenDelay()) {
+            StaminaDataHandler.updateStaminaData(player, newStamina, newStaminaRegenDelayCounter, newExhausted);
+        } // else maintain same stat
     }
 
 }

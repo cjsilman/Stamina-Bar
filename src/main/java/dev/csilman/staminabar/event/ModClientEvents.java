@@ -17,6 +17,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.server.command.ConfigCommand;
 
+import static dev.csilman.staminabar.util.StaminaDataHandler.mapValueToNewRange;
+
 @EventBusSubscriber(modid = StaminaBarMod.MOD_ID, value = Dist.CLIENT)
 public class ModClientEvents {
 
@@ -45,16 +47,30 @@ public class ModClientEvents {
                         return;
                     }
 
-                    int x = guiGraphics.guiWidth() / 2 - (15);
+                    int xPos = guiGraphics.guiWidth() / 2 - (64);
+                    int yPos = guiGraphics.guiHeight() - 64 + 3;
+                    int textureWidth = 101;
+                    int textureHeight = 5;
                     // Copied from Minecraft's Gui.class for its experience bar rendering
                     int i = (int)maxStamina;
                     if (i > 0) {
-                        int k = (int) staminaData.stamina();
-                        int y = guiGraphics.guiHeight() - 64 + 3;
+                        int k = (int) mapValueToNewRange(staminaData.stamina(), 0, maxStamina, 0, textureWidth);
+
                         RenderSystem.enableBlend();
-                        guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "experience_bar_background"), x, y, 100, 5);
+
+                        if (staminaData.exhausted() && staminaData.regenDelay() > 0) {
+                            guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_background_delay"), xPos, yPos, textureWidth, textureHeight);
+                        } else {
+                            guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_background"), xPos, yPos, textureWidth, textureHeight);
+                        }
+
                         if (k > 0) {
-                            guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "experience_bar_progress"), 100, 5, 0, 0, x, y, k, 5);
+                            if (staminaData.exhausted())
+                            {
+                                guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_progress_red"), textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                            } else {
+                                guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_progress"), textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                            }
                         }
                         RenderSystem.disableBlend();
                     }

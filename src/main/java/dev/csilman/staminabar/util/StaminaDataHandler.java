@@ -12,48 +12,48 @@ import java.util.Objects;
 
 public class StaminaDataHandler {
     public static void setDefaultStaminaForPlayer(Player player) {
-        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA))
-        {
-            // Only set to default data when the player doesn't already have something locally stored.
-            player.setData(
-                    ModData.STAMINA_DATA,
-                    new StaminaData(
-                            Config.DEFAULT_STAMINA.get(),
-                            Config.DEFAULT_MAX_STAMINA.get()
-                    )
-            );
 
-            player.setData(
-                    ModData.ACCESSORY_STAMINA_DATA,
-                    new AccessoryStaminaData(
-                            Config.DEFAULT_STAMINA_REGEN.get(),
-                            Config.DEFAULT_STAMINA_DRAIN.get(),
-                            Config.DEFAULT_REGEN_DELAY.get(),
-                            Config.DEFAULT_RECOVER_PERCENT.get()
-                    )
-            );
+        // Only set to default data when the player doesn't already have something locally stored.
+        player.setData(
+                ModData.STAMINA_DATA,
+                new StaminaData(
+                        Config.DEFAULT_STAMINA.get(),
+                        Config.DEFAULT_REGEN_DELAY.get(),
+                        false
+                )
+        );
 
-            syncAttributes(player);
-            applyStats(player);
-        } else {
-            syncAttributes(player);
-            applyStats(player);
-        }
+        player.setData(
+                ModData.ACCESSORY_STAMINA_DATA,
+                new AccessoryStaminaData(
+                        Config.DEFAULT_MAX_STAMINA.get(),
+                        Config.DEFAULT_STAMINA_REGEN.get(),
+                        Config.DEFAULT_STAMINA_DRAIN.get(),
+                        Config.DEFAULT_REGEN_DELAY.get(),
+                        Config.DEFAULT_RECOVER_PERCENT.get()
+                )
+        );
+
+        syncAttributes(player);
+        applyStats(player);
     }
 
-    public static void updateStaminaData(Player player, double newStaminaValue, double currentMaxStamina) {
-        player.setData(ModData.STAMINA_DATA, new StaminaData(newStaminaValue, currentMaxStamina));
+    public static double mapValueToNewRange(double value, double inMin, double inMax, double outMin, double outMax) {
+        return (value - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
+    }
+
+    public static void updateStaminaData(Player player, double newStaminaValue, int regenDelay, boolean exhausted) {
+        player.setData(ModData.STAMINA_DATA, new StaminaData(newStaminaValue, regenDelay, exhausted));
     }
 
     public static void syncAttributes(Player player) {
         // Syncs player Data Attachment to player Attributes
-        StaminaData playerData = player.getData(ModData.STAMINA_DATA);
         AccessoryStaminaData accessoryPlayerData = player.getData(ModData.ACCESSORY_STAMINA_DATA);
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.MAX_STAMINA),
                 String.format("[%s] Player attribute MAX_STAMINA is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(playerData.baseMaxStamina());
+        ).setBaseValue(accessoryPlayerData.baseMaxStamina());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_REGEN),

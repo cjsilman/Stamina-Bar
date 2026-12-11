@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
+    //TODO Update mixin to base it off hunger rather than canStartSprinting method
     @Inject(method = "canStartSprinting", at=@At("HEAD"), cancellable = true)
     private void preventSprinting(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer player = (LocalPlayer) (Object) (this);

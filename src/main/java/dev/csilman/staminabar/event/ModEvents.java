@@ -1,5 +1,6 @@
 package dev.csilman.staminabar.event;
 
+import dev.csilman.staminabar.Config;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.command.DebugPrintStaminaCommandServer;
@@ -93,8 +94,9 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        // TODO Currently no regen delay when stopping sprinting, but there is for exhaust
-        // TODO Feels a bit clunky, need to add regen delay to all sprinting instances
+        // TODO Add a "boost" in sprint speed after running for a period of time (changes bar to blue)
+        // TODO Add a "well fed" buff to max stamina and regen when hunger > X value
+        // TODO Add a "well slept" buff to max stamina and regen for a while after sleeping
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -112,6 +114,7 @@ public class ModEvents {
         // STAMINA REGENERATION AND DRAIN
         if (player.isSprinting()) {
             newStamina -= player.getAttributeValue(ModAttributes.STAMINA_DRAIN);
+            newStaminaRegenDelayCounter = (int) staminaRegenDelay;
         } else if (newStaminaRegenDelayCounter > 0) {
             newStaminaRegenDelayCounter--;
         }
@@ -126,7 +129,7 @@ public class ModEvents {
             newExhausted = true;
             if (newExhausted != staminaData.exhausted()) {
                 // Newly exhausted, start counter
-                newStaminaRegenDelayCounter = (int) staminaRegenDelay;
+                newStaminaRegenDelayCounter = (int) staminaRegenDelay * Config.EXHAUSTED_REGEN_DELAY_SCALE.getAsInt();
             }
         } else if (newExhausted && newStamina >= maxStamina * staminaRecoverPercent) {
             newExhausted = false;

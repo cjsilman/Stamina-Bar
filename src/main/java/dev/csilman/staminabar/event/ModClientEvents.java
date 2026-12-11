@@ -1,6 +1,7 @@
 package dev.csilman.staminabar.event;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.csilman.staminabar.Config;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.command.DebugPrintStaminaCommandClient;
@@ -47,8 +48,8 @@ public class ModClientEvents {
                         return;
                     }
 
-                    int xPos = guiGraphics.guiWidth() / 2 - (64);
-                    int yPos = guiGraphics.guiHeight() - 48;
+                    int xPos = guiGraphics.guiWidth() / 2 - (Config.X_COORD.getAsInt());
+                    int yPos = guiGraphics.guiHeight() - Config.Y_COORD.getAsInt();
                     int textureWidth = 101;
                     int textureHeight = 5;
                     // Copied from Minecraft's Gui.class for its experience bar rendering

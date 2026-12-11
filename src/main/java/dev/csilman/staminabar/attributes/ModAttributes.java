@@ -59,6 +59,24 @@ public class ModAttributes {
                     100.0d
             ));
 
+    public static final Holder<Attribute> STAMINA_BOOST_PERCENT = ATTRIBUTES.register(
+            "stamina_boost_percent",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_boost_percent",
+                    0.20d,
+                    0,
+                    100.0d
+            ));
+
+    public static final Holder<Attribute> STAMINA_BOOST_FALLOFF_DELAY = ATTRIBUTES.register(
+            "stamina_boost_falloff_delay",
+            () -> new RangedAttribute(
+                    "attributes.staminabar.stamina_boost_falloff_delay",
+                    10,
+                    0,
+                    100.0d
+            ));
+
     public static void register(IEventBus eventBus) {
         ATTRIBUTES.register(eventBus);
     }

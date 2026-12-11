@@ -9,12 +9,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
-    //TODO Update mixin to base it off hunger rather than canStartSprinting method
-    @Inject(method = "canStartSprinting", at=@At("HEAD"), cancellable = true)
+    @Inject(method = "hasEnoughFoodToStartSprinting", at=@At("HEAD"), cancellable = true)
     private void preventSprinting(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer player = (LocalPlayer) (Object) (this);
-        if (player.getData(ModData.STAMINA_DATA).exhausted()) {
-            cir.setReturnValue(false);
-        }
+        // Copied original and removed food restriction
+        cir.setReturnValue(player.isPassenger() || player.mayFly() || !(player.getData(ModData.STAMINA_DATA).exhausted()));
     }
 }

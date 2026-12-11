@@ -56,6 +56,7 @@ public class ModClientEvents {
                     int i = (int)maxStamina;
                     if (i > 0) {
                         int k = (int) mapValueToNewRange(staminaData.stamina(), 0, maxStamina, 0, textureWidth);
+                        int markerXPos = (int) mapValueToNewRange(staminaData.staminaLevelToAchieveBoosted(), 0, maxStamina, 0, textureWidth);
 
                         RenderSystem.enableBlend();
 
@@ -69,9 +70,19 @@ public class ModClientEvents {
                             if (staminaData.exhausted())
                             {
                                 guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_progress_red"), textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
-                            } else {
+                            } else if(staminaData.boosted()) {
+                                guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_progress_boost"), textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                            }
+                            else {
                                 guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_progress"), textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
                             }
+
+                            // Draw boosted icon
+                            if(player.isSprinting() && !(markerXPos <0) && (!staminaData.boosted())) {
+                                // xPos is adjusted slight left (-4) to make it activate boosted when it hits the center of the sprite
+                                guiGraphics.blitSprite(ResourceLocation.fromNamespaceAndPath(StaminaBarMod.MOD_ID, "stamina_bar_marker"), xPos+markerXPos-4, yPos-1, 5, 7);
+                            }
+
                         }
                         RenderSystem.disableBlend();
                     }

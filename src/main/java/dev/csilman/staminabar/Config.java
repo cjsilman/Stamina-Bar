@@ -17,12 +17,12 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue DEFAULT_MAX_STAMINA = BUILDER
             .comment("Default starting max stamina for players (doesn't change existing players)")
-            .defineInRange("defaultMaxStamina", 100.0d, 0, Double.MAX_VALUE);
+            .defineInRange("defaultMaxStamina", 150.0d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_REGEN = BUILDER
             .comment("Default starting stamina regen for players (doesn't change existing players)")
             .comment("This determines how fast your stamina regenerates per tick while not sprinting")
-            .defineInRange("defaultStaminaRegen", 0.4d, 0, Double.MAX_VALUE);
+            .defineInRange("defaultStaminaRegen", 2.4d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_DRAIN = BUILDER
             .comment("Default starting stamina regen for players (doesn't change existing players)")
@@ -31,11 +31,11 @@ public class Config {
 
     public static final ModConfigSpec.IntValue DEFAULT_REGEN_DELAY = BUILDER
             .comment("Represents the X amount of ticks required before regen starts after stopping sprinting (doesn't change existing players)")
-            .defineInRange("defaultStaminaRegenDelay", 200, 0, Integer.MAX_VALUE);
+            .defineInRange("defaultStaminaRegenDelay", 20, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue EXHAUSTED_REGEN_DELAY_SCALE = BUILDER
             .comment("defaultStaminaRegenDelay * this calculates how long it will take for your stamina to regen when exhausted")
-            .defineInRange("exhaustedRegenDelayScale", 5, 0, Integer.MAX_VALUE);
+            .defineInRange("exhaustedRegenDelayScale", 3, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_RECOVER_PERCENT = BUILDER
             .comment("Represents the % amount of stamina that needs to be recovered inorder to sprint again once totally drained")
@@ -43,16 +43,35 @@ public class Config {
             .comment("Setting this to 0 disables any sort of sprinting delay, allowing you to sprint as soon as you gain more stamina")
             .defineInRange("defaultStaminaRecoverPercent", 0.2d, 0, Double.MAX_VALUE);
 
+    //TODO enable boosted
+    public static final ModConfigSpec.BooleanValue ENABLED_BOOSTED = BUILDER
+            .comment("Enable 'Boosted' feature which, after a certain period of time running, you gain the 'Boosted' which increases running speed")
+            .define("enableBoosted", true);
+
+    public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_SPEED_INCREASE = BUILDER
+            .comment("Determines how much your speed is boosted as a percent increase of TOTAL move speed:")
+            .comment("e.g. if 0.2 -> TotalMoveSpeed * (100*0.2)")
+            .defineInRange("boostedSpeedIncrease", 0.2d, 0, Double.MAX_VALUE);
+
+    public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_CALCULATION_PERCENT = BUILDER
+            .comment("Determining where the boosted marker lies is calculated as:")
+            .comment("currentStamina-(maxStamina*boostedCalculationPercent)")
+            .defineInRange("boostedCalculationPercent", 0.2d, 0, Double.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue DEFAULT_BOOSTED_FALLOFF_TICKS = BUILDER
+            .comment("After boosting end, represents X amount of ticks that boosted stays on before being removed")
+            .defineInRange("defaultBoostedFalloffTicks", 10, 0, Integer.MAX_VALUE);
+
     public static final ModConfigSpec.IntValue X_COORD = BUILDER
             .comment("----------------------------------------------")
             .comment("GUI CONFIG")
             .comment("----------------------------------------------")
             .comment("")
-            .defineInRange("staminaBarXCoordinate", 64, 0, Integer.MAX_VALUE);
+            .defineInRange("staminaBarXCoordinate", 50, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue Y_COORD = BUILDER
             .comment("")
-            .defineInRange("staminaBarYCoordinate", 48, 0, Integer.MAX_VALUE);
+            .defineInRange("staminaBarYCoordinate", 58, 0, Integer.MAX_VALUE);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -15,7 +15,7 @@ public class ModData {
 
     public static final Supplier<AttachmentType<StaminaData>> STAMINA_DATA = ATTACHMENT_TYPES.register(
             "stamina_data",
-            () -> AttachmentType.builder(() -> new StaminaData(0.0d, 0, false))
+            () -> AttachmentType.builder(() -> new StaminaData(0.0d, 0, false, 0.0d, false, 0))
                     .serialize(StaminaData.CODEC)
                     .sync(StaminaData.STREAM_CODEC)
                     .build()
@@ -23,7 +23,7 @@ public class ModData {
 
     public static final Supplier<AttachmentType<AccessoryStaminaData>> ACCESSORY_STAMINA_DATA = ATTACHMENT_TYPES.register(
             "accessory_stamina_data",
-            () -> AttachmentType.builder(() -> new AccessoryStaminaData(0.0d, 0.0d, 0.0d, 0, 0.0d))
+            () -> AttachmentType.builder(() -> new AccessoryStaminaData(0.0d, 0.0d, 0.0d, 0, 0.0d, 0))
                     .serialize(AccessoryStaminaData.CODEC)
                     .sync(AccessoryStaminaData.STREAM_CODEC)
                     .build()

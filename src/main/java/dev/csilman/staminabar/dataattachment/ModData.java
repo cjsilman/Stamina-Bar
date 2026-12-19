@@ -21,14 +21,6 @@ public class ModData {
                     .build()
     );
 
-    public static final Supplier<AttachmentType<AccessoryStaminaData>> ACCESSORY_STAMINA_DATA = ATTACHMENT_TYPES.register(
-            "accessory_stamina_data",
-            () -> AttachmentType.builder(() -> new AccessoryStaminaData(0.0d, 0.0d, 0.0d, 0, 0.0d, 0))
-                    .serialize(AccessoryStaminaData.CODEC)
-                    .sync(AccessoryStaminaData.STREAM_CODEC)
-                    .build()
-    );
-
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }

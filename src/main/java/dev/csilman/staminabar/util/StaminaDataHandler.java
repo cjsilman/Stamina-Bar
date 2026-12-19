@@ -3,7 +3,6 @@ package dev.csilman.staminabar.util;
 import dev.csilman.staminabar.Config;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
-import dev.csilman.staminabar.dataattachment.AccessoryStaminaData;
 import dev.csilman.staminabar.dataattachment.ModData;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import net.minecraft.resources.ResourceLocation;
@@ -31,19 +30,7 @@ public class StaminaDataHandler {
                 )
         );
 
-        player.setData(
-                ModData.ACCESSORY_STAMINA_DATA,
-                new AccessoryStaminaData(
-                        Config.DEFAULT_MAX_STAMINA.get(),
-                        Config.DEFAULT_STAMINA_REGEN.get(),
-                        Config.DEFAULT_STAMINA_DRAIN.get(),
-                        Config.DEFAULT_REGEN_DELAY.get(),
-                        Config.DEFAULT_RECOVER_PERCENT.get(),
-                        Config.DEFAULT_BOOSTED_FALLOFF_TICKS.get()
-                )
-        );
-
-        syncAttributes(player);
+        syncAttributesToConfig(player);
         applyStats(player);
     }
 
@@ -55,34 +42,31 @@ public class StaminaDataHandler {
         player.setData(ModData.STAMINA_DATA, new StaminaData(newStaminaValue, regenDelay, exhausted, staminaLevelToAchieveBoosted, boosted, boostedFalloffCounter));
     }
 
-    public static void syncAttributes(Player player) {
-        // Syncs player Data Attachment to player Attributes
-        AccessoryStaminaData accessoryPlayerData = player.getData(ModData.ACCESSORY_STAMINA_DATA);
-
+    public static void syncAttributesToConfig(Player player) {
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.MAX_STAMINA),
                 String.format("[%s] Player attribute MAX_STAMINA is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseMaxStamina());
+        ).setBaseValue(Config.DEFAULT_MAX_STAMINA.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_REGEN),
                 String.format("[%s] Player attribute STAMINA_REGEN is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseStaminaRegen());
+        ).setBaseValue(Config.DEFAULT_STAMINA_REGEN.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_DRAIN),
                 String.format("[%s] Player attribute STAMINA_DRAIN is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseStaminaDrain());
+        ).setBaseValue(Config.DEFAULT_STAMINA_DRAIN.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_REGEN_DELAY),
                 String.format("[%s] Player attribute STAMINA_REGEN_DELAY is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseRegenDelay());
+        ).setBaseValue(Config.DEFAULT_STAMINA_REGEN.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_RECOVER_PERCENT),
                 String.format("[%s] Player attribute STAMINA_RECOVER_PERCENT is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseRecoverPercent());
+        ).setBaseValue(Config.DEFAULT_RECOVER_PERCENT.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_BOOST_PERCENT),
@@ -92,7 +76,7 @@ public class StaminaDataHandler {
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_BOOST_FALLOFF_DELAY),
                 String.format("[%s] Player attribute STAMINA_BOOST_FALLOFF_DELAY is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(accessoryPlayerData.baseBoostedFalloffTicks());
+        ).setBaseValue(Config.DEFAULT_BOOSTED_FALLOFF_TICKS.get());
     }
 
     public static void applyStats(Player player) {

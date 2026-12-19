@@ -66,7 +66,7 @@ public class ModEvents {
     public static void setPlayerStatsOnSpawn(PlayerEvent.PlayerLoggedInEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+        if (!player.hasData(ModData.STAMINA_DATA)) {
             StaminaDataHandler.setDefaultStaminaForPlayer(player);
         }
     }
@@ -75,7 +75,7 @@ public class ModEvents {
     public static void setPlayerStatsOnDimensionChange(final PlayerEvent.PlayerChangedDimensionEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+        if (!player.hasData(ModData.STAMINA_DATA)) {
             StaminaDataHandler.setDefaultStaminaForPlayer(player);
         }
     }
@@ -84,7 +84,7 @@ public class ModEvents {
     public static void setPlayerStatsOnClone(final PlayerEvent.Clone event) {
         // Only Server Side
         Player player = event.getEntity();
-        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+        if (!player.hasData(ModData.STAMINA_DATA)) {
             StaminaDataHandler.setDefaultStaminaForPlayer(player);
         }
     }
@@ -93,7 +93,7 @@ public class ModEvents {
     public static void setPlayerStatsOnRespawn(final PlayerEvent.PlayerRespawnEvent event) {
         // Only Server Side
         Player player = event.getEntity();
-        if (!player.hasData(ModData.STAMINA_DATA) || !player.hasData(ModData.ACCESSORY_STAMINA_DATA)) {
+        if (!player.hasData(ModData.STAMINA_DATA)) {
             StaminaDataHandler.setDefaultStaminaForPlayer(player);
         }
     }
@@ -123,7 +123,7 @@ public class ModEvents {
         double staminaBoostedFalloffDelay = player.getAttributeValue(ModAttributes.STAMINA_BOOST_FALLOFF_DELAY);
 
         // STAMINA REGENERATION AND DRAIN
-        if (player.isSprinting()) {
+        if (player.isSprinting() && (!player.isPassenger()) && (!player.isFallFlying())) {
             // Drain stamina every tick while sprinting
             newStamina -= player.getAttributeValue(ModAttributes.STAMINA_DRAIN);
 
@@ -184,18 +184,21 @@ public class ModEvents {
         }
 
         // BOOSTED BUFF
-        if (newBoostedStatus) {
-            if (!Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID)) {
-                AttributeModifier runModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                AttributeModifier swimModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).addOrUpdateTransientModifier(runModifier);
-                Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).addOrUpdateTransientModifier(swimModifier);
-            }
-        } else {
-            if (Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID) ||
-                    Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID)) {
+        if (Config.ENABLED_BOOSTED.get()) {
+            if (newBoostedStatus) {
+                if (!Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID)) {
+                    AttributeModifier runModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    AttributeModifier swimModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).addOrUpdateTransientModifier(runModifier);
+                    Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).addOrUpdateTransientModifier(swimModifier);
+                }
+            } else {
+                if (Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID) ||
+                        Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID)) {
+                    // Remove existing modifiers
                     Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID);
                     Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID);
+                }
             }
         }
 

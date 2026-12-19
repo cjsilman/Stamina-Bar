@@ -43,15 +43,14 @@ public class Config {
             .comment("Setting this to 0 disables any sort of sprinting delay, allowing you to sprint as soon as you gain more stamina")
             .defineInRange("defaultStaminaRecoverPercent", 0.2d, 0, Double.MAX_VALUE);
 
-    //TODO enable boosted
     public static final ModConfigSpec.BooleanValue ENABLED_BOOSTED = BUILDER
             .comment("Enable 'Boosted' feature which, after a certain period of time running, you gain the 'Boosted' which increases running speed")
             .define("enableBoosted", true);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_SPEED_INCREASE = BUILDER
             .comment("Determines how much your speed is boosted as a percent increase of TOTAL move speed:")
-            .comment("e.g. if 0.2 -> TotalMoveSpeed * (100*0.2)")
-            .defineInRange("boostedSpeedIncrease", 0.2d, 0, Double.MAX_VALUE);
+            .comment("e.g. if 0.2 -> TotalMoveSpeed * (1+0.2)")
+            .defineInRange("boostedSpeedIncrease", 0.1d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_CALCULATION_PERCENT = BUILDER
             .comment("Determining where the boosted marker lies is calculated as:")

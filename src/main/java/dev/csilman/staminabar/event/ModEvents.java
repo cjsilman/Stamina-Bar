@@ -1,6 +1,6 @@
 package dev.csilman.staminabar.event;
 
-import dev.csilman.staminabar.Config;
+import dev.csilman.staminabar.ServerConfig;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.command.DebugPrintStaminaCommandServer;
@@ -47,7 +47,7 @@ public class ModEvents {
         attributes.add(ModAttributes.STAMINA_DRAIN);
         attributes.add(ModAttributes.STAMINA_REGEN_DELAY);
         attributes.add(ModAttributes.STAMINA_RECOVER_PERCENT);
-        attributes.add(ModAttributes.STAMINA_BOOST_PERCENT);
+        attributes.add(ModAttributes.STAMINA_BOOST_CALCULATION_PERCENT);
         attributes.add(ModAttributes.STAMINA_BOOST_FALLOFF_DELAY);
 
         for (Holder<Attribute> attribute : attributes)
@@ -100,10 +100,11 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        // TODO Add a "boost" in sprint speed after running for a period of time (changes bar to blue)
-        // TODO Add a "well fed" buff to max stamina and regen when hunger > X value
-        // TODO Add a "well slept" buff to max stamina and regen for a while after sleeping
         if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        if (player.isCreative() || player.isSpectator()) {
             return;
         }
 
@@ -119,7 +120,7 @@ public class ModEvents {
         double staminaRegen = player.getAttributeValue(ModAttributes.STAMINA_REGEN);
         double staminaRegenDelay = player.getAttributeValue(ModAttributes.STAMINA_REGEN_DELAY);
         double staminaRecoverPercent = player.getAttributeValue(ModAttributes.STAMINA_RECOVER_PERCENT);
-        double staminaBoostPercent = player.getAttributeValue(ModAttributes.STAMINA_BOOST_PERCENT);
+        double staminaBoostCalculationPercent = player.getAttributeValue(ModAttributes.STAMINA_BOOST_CALCULATION_PERCENT);
         double staminaBoostedFalloffDelay = player.getAttributeValue(ModAttributes.STAMINA_BOOST_FALLOFF_DELAY);
 
         // STAMINA REGENERATION AND DRAIN
@@ -145,7 +146,7 @@ public class ModEvents {
                 staminaBoostedFalloffCounter -= 1;
             } else {
                 newBoostedStatus = false;
-                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostPercent);
+                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostCalculationPercent);
             }
 
         }
@@ -158,7 +159,7 @@ public class ModEvents {
                 staminaBoostedFalloffCounter -= 1;
             } else {
                 newBoostedStatus = false;
-                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostPercent);
+                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostCalculationPercent);
             }
         }
         newStamina = Mth.clamp(newStamina, 0, maxStamina);
@@ -169,7 +170,7 @@ public class ModEvents {
             newExhaustedStatus = true;
             if (newExhaustedStatus != staminaData.exhausted()) {
                 // Newly exhausted, start counter
-                newStaminaRegenDelayCounter = (int) staminaRegenDelay * Config.EXHAUSTED_REGEN_DELAY_SCALE.getAsInt();
+                newStaminaRegenDelayCounter = (int) staminaRegenDelay * ServerConfig.EXHAUSTED_REGEN_DELAY_SCALE.getAsInt();
             }
         } else if (newExhaustedStatus && newStamina >= maxStamina * staminaRecoverPercent) {
             newExhaustedStatus = false;
@@ -183,30 +184,36 @@ public class ModEvents {
             // Stopping from starting sprinting again is handled by LocalPlayerMixin
         }
 
-        // BOOSTED BUFF
-        if (Config.ENABLED_BOOSTED.get()) {
-            if (newBoostedStatus) {
-                if (!Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID)) {
-                    AttributeModifier runModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                    AttributeModifier swimModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID, Config.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                    Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).addOrUpdateTransientModifier(runModifier);
-                    Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).addOrUpdateTransientModifier(swimModifier);
-                }
-            } else {
-                if (Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID) ||
-                        Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID)) {
-                    // Remove existing modifiers
-                    Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID);
-                    Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID);
+        // BOOSTED STATUS CHANGE DETERMINATION
+        boolean boostedStatusChanged = newBoostedStatus != staminaData.boosted();
+
+        // APPLY/REMOVE BOOSTED BUFF
+        if (ServerConfig.ENABLED_BOOSTED.get()) {
+            if (boostedStatusChanged) {
+                if (newBoostedStatus) {
+                    if (!Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID)) {
+                        AttributeModifier runModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID, ServerConfig.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                        AttributeModifier swimModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID, ServerConfig.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                        Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).addOrUpdateTransientModifier(runModifier);
+                        Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).addOrUpdateTransientModifier(swimModifier);
+                    }
+                } else {
+                    if (Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID) ||
+                            Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID)) {
+                        // Remove existing modifiers
+                        Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID);
+                        Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID);
+                    }
                 }
             }
         }
 
         // UPDATE PLAYER DATA DETERMINATION
         if (newStamina != staminaData.stamina() || newExhaustedStatus != staminaData.exhausted()
-                || newStaminaRegenDelayCounter != staminaData.regenDelay() || newBoostedStatus != staminaData.boosted()
+                || newStaminaRegenDelayCounter != staminaData.regenDelay() || boostedStatusChanged
                 || staminaLevelToAchieveBoosted != staminaData.staminaLevelToAchieveBoosted()
                 || staminaBoostedFalloffCounter != staminaData.boostedFallOffCounter()) {
+            // This is the only thing that causes a network sync between server and client.
             StaminaDataHandler.updateStaminaData(player, newStamina, newStaminaRegenDelayCounter, newExhaustedStatus, staminaLevelToAchieveBoosted, newBoostedStatus, staminaBoostedFalloffCounter);
         } // else maintain same stats
     }

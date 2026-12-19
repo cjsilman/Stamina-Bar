@@ -16,7 +16,7 @@ public class ResetPlayerStaminaStatsCommand {
     public ResetPlayerStaminaStatsCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal(StaminaBarMod.MOD_ID)
-                        .requires(commandSourceStack -> commandSourceStack.hasPermission(Commands.LEVEL_ALL))
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(this::execute))));

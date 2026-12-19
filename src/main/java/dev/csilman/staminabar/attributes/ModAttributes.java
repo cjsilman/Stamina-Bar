@@ -17,7 +17,7 @@ public class ModAttributes {
     public static final Holder<Attribute> MAX_STAMINA = ATTRIBUTES.register(
             "max_stamina",
             () -> new RangedAttribute(
-                    "attributes.staminabar.max_stamina",
+                    "attribute.staminabar.max_stamina",
                     10.0d,
                     1.0d,
                     1024.0d
@@ -26,7 +26,7 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_REGEN = ATTRIBUTES.register(
             "stamina_regen",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_regen",
+                    "attribute.staminabar.stamina_regen",
                     0.4d,
                     0,
                     1024.0d
@@ -35,7 +35,7 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_DRAIN = ATTRIBUTES.register(
             "stamina_drain",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_drain",
+                    "attribute.staminabar.stamina_drain",
                     0.5d,
                     0,
                     1024.0d
@@ -44,7 +44,7 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_REGEN_DELAY = ATTRIBUTES.register(
             "stamina_regen_delay",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_regen_delay",
+                    "attribute.staminabar.stamina_regen_delay",
                     20,
                     0,
                     1024
@@ -53,16 +53,16 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_RECOVER_PERCENT = ATTRIBUTES.register(
             "stamina_recover_percent",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_recover_percent",
+                    "attribute.staminabar.stamina_recover_percent",
                     20.0d,
                     0,
                     100.0d
             ));
 
-    public static final Holder<Attribute> STAMINA_BOOST_PERCENT = ATTRIBUTES.register(
-            "stamina_boost_percent",
+    public static final Holder<Attribute> STAMINA_BOOST_CALCULATION_PERCENT = ATTRIBUTES.register(
+            "stamina_boost_calculation_percent",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_boost_percent",
+                    "attribute.staminabar.stamina_boost_CALCULATION_percent",
                     0.20d,
                     0,
                     100.0d
@@ -71,7 +71,7 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_BOOST_FALLOFF_DELAY = ATTRIBUTES.register(
             "stamina_boost_falloff_delay",
             () -> new RangedAttribute(
-                    "attributes.staminabar.stamina_boost_falloff_delay",
+                    "attribute.staminabar.stamina_boost_falloff_delay",
                     10,
                     0,
                     100.0d

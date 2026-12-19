@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 // An example config class. This is not required, but it's a good idea to have one to keep your config organized.
 // Demonstrates how to use Neo's config APIs
-public class Config {
+public class ServerConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA = BUILDER
@@ -13,7 +13,7 @@ public class Config {
             .comment("STAMINA PARAMETERS")
             .comment("----------------------------------------------")
             .comment("Default starting stamina for players (doesn't change existing players)")
-            .defineInRange("defaultStamina", 0.0d, 0, Double.MAX_VALUE);
+            .defineInRange("defaultStamina", 150.0d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_MAX_STAMINA = BUILDER
             .comment("Default starting max stamina for players (doesn't change existing players)")
@@ -50,7 +50,7 @@ public class Config {
     public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_SPEED_INCREASE = BUILDER
             .comment("Determines how much your speed is boosted as a percent increase of TOTAL move speed:")
             .comment("e.g. if 0.2 -> TotalMoveSpeed * (1+0.2)")
-            .defineInRange("boostedSpeedIncrease", 0.1d, 0, Double.MAX_VALUE);
+            .defineInRange("defaultBoostedSpeedIncrease", 0.1d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_BOOSTED_CALCULATION_PERCENT = BUILDER
             .comment("Determining where the boosted marker lies is calculated as:")
@@ -60,17 +60,6 @@ public class Config {
     public static final ModConfigSpec.IntValue DEFAULT_BOOSTED_FALLOFF_TICKS = BUILDER
             .comment("After boosting end, represents X amount of ticks that boosted stays on before being removed")
             .defineInRange("defaultBoostedFalloffTicks", 10, 0, Integer.MAX_VALUE);
-
-    public static final ModConfigSpec.IntValue X_COORD = BUILDER
-            .comment("----------------------------------------------")
-            .comment("GUI CONFIG")
-            .comment("----------------------------------------------")
-            .comment("")
-            .defineInRange("staminaBarXCoordinate", 50, 0, Integer.MAX_VALUE);
-
-    public static final ModConfigSpec.IntValue Y_COORD = BUILDER
-            .comment("")
-            .defineInRange("staminaBarYCoordinate", 58, 0, Integer.MAX_VALUE);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

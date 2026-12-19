@@ -1,6 +1,7 @@
 package dev.csilman.staminabar.dataattachment;
 
 import dev.csilman.staminabar.StaminaBarMod;
+import dev.csilman.staminabar.networking.StaminaDataSyncHandler;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -17,7 +18,7 @@ public class ModData {
             "stamina_data",
             () -> AttachmentType.builder(() -> new StaminaData(0.0d, 0, false, 0.0d, false, 0))
                     .serialize(StaminaData.CODEC)
-                    .sync(StaminaData.STREAM_CODEC)
+                    .sync(new StaminaDataSyncHandler())
                     .build()
     );
 

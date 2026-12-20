@@ -1,3 +1,4 @@
+![stamina_bar_logo.gif](images/stamina_bar_logo.gif)
 
 # Stamina Bar for Minecraft 1.21.1
 Stamina Bar is an independent Minecraft add-on featuring a newly added stamina bar that is used in lieu of hunger to
@@ -27,8 +28,7 @@ Running until you are completely out of stamina makes you "exhausted", giving th
 ![exhaustion.gif](images/exhaustion.gif)
 
 ### Increasing Attributes
-Attributes can be increased through in-game loot. Currently only two items are added as an example (Iron Helmet of 
-Max Stamina).
+Attributes can be increased through in-game loot. Currently only two items are added as an example.
 
 ![helmet_item.png](images/helmet_item.png)
 

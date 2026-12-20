@@ -7,6 +7,8 @@ determine sprinting status. The objective of this mode is to not feel limiting, 
 The stamina bar drains as the player takes an action that uses stamina (i.e. running/swimming) and begins filling after
 a delay once the player stops taking any stamina draining actions.
 
+![sprinting.gif](images/sprinting.gif)
+
 ### Boosting
 The make the stamina bar feel less hindering, there is a marker located on the stamina bar that when reached gives the 
 player a movement speed boost for as long as you maintain your current sprint. Stopping stops the boost. The location 
@@ -16,9 +18,13 @@ of the marker is dynamic whose location is determined based on the following for
 This helps the stamina bar not feel as limiting when running long distances but makes it beneficial for shorter 
 distances (e.g. looting a structure).
 
+![boosting.gif](images/boosting.gif)
+
 ### Exhaustion
 Running until you are completely out of stamina makes you "exhausted", giving the player a **longer** stamina regen delay 
 (which is the period of time it makes before you stop running and start regaining stamina).
+
+![exhaustion.gif](images/exhaustion.gif)
 
 ### Increasing Attributes
 Attributes can be increased through in-game loot. Currently only two items are added as an example (Iron Helmet of 
@@ -26,7 +32,7 @@ Max Stamina).
 
 ![helmet_item.png](images/helmet_item.png)
 
-![img.png](img.png)
+![boots_item.png](images/boots_item.png)
 
 #### For Modpack Developers
 More items can be created and configured via a datapack. A new LootModifier type was created to assist with the 

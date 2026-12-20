@@ -39,7 +39,7 @@ public class ModAttributes {
                     0.5d,
                     0,
                     1024.0d
-            ));
+            ).setSentiment(Attribute.Sentiment.NEGATIVE));
 
     public static final Holder<Attribute> STAMINA_REGEN_DELAY = ATTRIBUTES.register(
             "stamina_regen_delay",
@@ -48,7 +48,7 @@ public class ModAttributes {
                     20,
                     0,
                     1024
-            ));
+            ).setSentiment(Attribute.Sentiment.NEGATIVE));
 
     public static final Holder<Attribute> STAMINA_RECOVER_PERCENT = ATTRIBUTES.register(
             "stamina_recover_percent",
@@ -57,7 +57,7 @@ public class ModAttributes {
                     20.0d,
                     0,
                     100.0d
-            ));
+            ).setSentiment(Attribute.Sentiment.NEGATIVE));
 
     public static final Holder<Attribute> STAMINA_BOOST_CALCULATION_PERCENT = ATTRIBUTES.register(
             "stamina_boost_calculation_percent",
@@ -66,7 +66,7 @@ public class ModAttributes {
                     0.20d,
                     0,
                     100.0d
-            ));
+            ).setSentiment(Attribute.Sentiment.NEGATIVE));
 
     public static final Holder<Attribute> STAMINA_BOOST_FALLOFF_DELAY = ATTRIBUTES.register(
             "stamina_boost_falloff_delay",
@@ -75,7 +75,7 @@ public class ModAttributes {
                     10,
                     0,
                     100.0d
-            ));
+            ).setSentiment(Attribute.Sentiment.NEGATIVE));
 
     public static void register(IEventBus eventBus) {
         ATTRIBUTES.register(eventBus);

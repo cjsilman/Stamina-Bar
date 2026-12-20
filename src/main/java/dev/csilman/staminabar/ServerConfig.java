@@ -17,7 +17,7 @@ public class ServerConfig {
 
     public static final ModConfigSpec.DoubleValue DEFAULT_MAX_STAMINA = BUILDER
             .comment("-======================-\nDefault starting max stamina for players (doesn't change existing players)")
-            .defineInRange("defaultMaxStamina", 150.0d, 0, Double.MAX_VALUE);
+            .defineInRange("defaultMaxStamina", 125.0d, 0, Double.MAX_VALUE);
 
     public static final ModConfigSpec.DoubleValue DEFAULT_STAMINA_REGEN = BUILDER
             .comment("-======================-\nDefault starting stamina regen for players (doesn't change existing players)")

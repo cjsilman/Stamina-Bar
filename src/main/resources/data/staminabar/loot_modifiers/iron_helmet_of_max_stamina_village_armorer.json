@@ -1,0 +1,28 @@
+{
+  "type": "staminabar:armor_attribute_loot_modifier",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/village/village_armorer"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.25
+    }
+  ],
+  "armor_item_parameters":
+    {
+      "item": "minecraft:iron_helmet",
+      "item_suffix": "of Max Stamina",
+      "item_rarity": "uncommon",
+      "attributes": [
+        {
+          "modifier_id": "staminabar:loot/iron_helmet_of_max_stamina/max_stamina",
+          "attribute": "staminabar:max_stamina",
+          "operation": "add_value",
+          "value": 25.0,
+          "slot": "head"
+        }
+      ]
+    }
+}

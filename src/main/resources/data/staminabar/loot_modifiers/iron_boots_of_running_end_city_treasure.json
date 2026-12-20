@@ -1,0 +1,49 @@
+{
+  "type": "staminabar:armor_attribute_loot_modifier",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/end_city_treasure"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 1.0
+    }
+  ],
+  "armor_item_parameters":
+    {
+      "item": "minecraft:diamond_boots",
+      "item_suffix": "of Running",
+      "item_rarity": "rare",
+      "attributes": [
+        {
+          "modifier_id": "staminabar:loot/diamond_boots_of_running/max_stamina",
+          "attribute": "staminabar:max_stamina",
+          "operation": "add_value",
+          "value": 50.0,
+          "slot": "feet"
+        },
+        {
+          "modifier_id": "staminabar:loot/diamond_boots_of_running/stamina_regen",
+          "attribute": "staminabar:stamina_regen",
+          "operation": "add_multiplied_base",
+          "value": 0.10,
+          "slot": "feet"
+        },
+        {
+          "modifier_id": "staminabar:loot/diamond_boots_of_running/stamina_drain",
+          "attribute": "staminabar:stamina_drain",
+          "operation": "add_multiplied_base",
+          "value": -0.05,
+          "slot": "feet"
+        },
+        {
+          "modifier_id": "staminabar:loot/diamond_boots_of_running/stamina_boost_calculation_percent",
+          "attribute": "staminabar:stamina_boost_calculation_percent",
+          "operation": "add_multiplied_base",
+          "value": -0.05,
+          "slot": "feet"
+        }
+      ]
+    }
+}

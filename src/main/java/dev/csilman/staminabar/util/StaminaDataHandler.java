@@ -78,9 +78,4 @@ public class StaminaDataHandler {
                 String.format("[%s] Player attribute STAMINA_BOOST_FALLOFF_DELAY is null", StaminaBarMod.MOD_ID)
         ).setBaseValue(ServerConfig.DEFAULT_BOOSTED_FALLOFF_TICKS.get());
     }
-
-    public static void applyStats(Player player) {
-        // Handles any sort of attribute modifiers if some were to be added
-
-    }
 }

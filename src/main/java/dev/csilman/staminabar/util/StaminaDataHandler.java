@@ -31,7 +31,6 @@ public class StaminaDataHandler {
         );
 
         syncAttributesToConfig(player);
-        applyStats(player);
     }
 
     public static double mapValueToNewRange(double value, double inMin, double inMax, double outMin, double outMax) {

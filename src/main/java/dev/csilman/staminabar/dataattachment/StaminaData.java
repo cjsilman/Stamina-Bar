@@ -7,9 +7,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 public record StaminaData(double stamina, int regenDelay, boolean exhausted, double staminaLevelToAchieveBoosted, boolean boosted, int boostedFallOffCounter) {
-    // This data is expected to update frequently. Better to keep it small?
-    // This will hold state based data (current stamina level, current exhausted state, and current regen delay state
-    // Accessory stamina data is going to hold base max values for certain parameters.
 
     public static final Codec<StaminaData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(

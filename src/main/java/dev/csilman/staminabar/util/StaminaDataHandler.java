@@ -66,7 +66,7 @@ public class StaminaDataHandler {
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_RECOVER_PERCENT),
                 String.format("[%s] Player attribute STAMINA_RECOVER_PERCENT is null", StaminaBarMod.MOD_ID)
-        ).setBaseValue(ServerConfig.DEFAULT_RECOVER_PERCENT.get());
+        ).setBaseValue(ServerConfig.DEFAULT_STAMINA_RECOVER_PERCENT.get());
 
         Objects.requireNonNull(
                 player.getAttribute(ModAttributes.STAMINA_BOOST_CALCULATION_PERCENT),

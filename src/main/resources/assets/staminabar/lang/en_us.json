@@ -1,9 +1,12 @@
 {
-  "examplemod.configuration.title": "Example Mod Configs",
-  "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",
-  "examplemod.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
-  "examplemod.configuration.items": "Item List",
-  "examplemod.configuration.logDirtBlock": "Log Dirt Block",
-  "examplemod.configuration.magicNumberIntroduction": "Magic Number Text",
-  "examplemod.configuration.magicNumber": "Magic Number"
+  "attribute.staminabar.max_stamina": "Max Stamina",
+  "attribute.staminabar.stamina_regen": "Stamina Regen",
+  "attribute.staminabar.stamina_drain": "Stamina Drain",
+  "attribute.staminabar.stamina_regen_delay": "Stamina Regen Delay",
+  "attribute.staminabar.stamina_recover_percent": "Stamina Recover Percent",
+  "attribute.staminabar.stamina_boost_calculation_percent": "Stamina Time Until Boost",
+  "attribute.staminabar.stamina_boost_falloff_delay": "Stamina Boost Falloff Time",
+
+  "staminabar.configuration.defaultStamina": "Default Stamina"
+
 }

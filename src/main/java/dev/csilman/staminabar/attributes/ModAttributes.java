@@ -62,7 +62,7 @@ public class ModAttributes {
     public static final Holder<Attribute> STAMINA_BOOST_CALCULATION_PERCENT = ATTRIBUTES.register(
             "stamina_boost_calculation_percent",
             () -> new RangedAttribute(
-                    "attribute.staminabar.stamina_boost_CALCULATION_percent",
+                    "attribute.staminabar.stamina_boost_calculation_percent",
                     0.20d,
                     0,
                     100.0d

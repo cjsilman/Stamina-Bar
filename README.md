@@ -23,6 +23,7 @@ Running until you are completely out of stamina makes you "exhausted", giving th
 ### Increasing Attributes
 Attributes can be increased through in-game loot. Currently only two items are added as an example (Iron Helmet of 
 Max Stamina).
+
 ![helmet_item.png](images/helmet_item.png)
 
 ![img.png](img.png)

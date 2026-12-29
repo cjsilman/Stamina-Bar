@@ -6,6 +6,7 @@ import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.command.DebugPrintStaminaCommandServer;
 import dev.csilman.staminabar.command.ResetPlayerStaminaStatsCommand;
 import dev.csilman.staminabar.dataattachment.ModData;
+import dev.csilman.staminabar.dataattachment.PlayerStaminaStatusEnum;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import dev.csilman.staminabar.util.StaminaDataHandler;
 import net.minecraft.core.Holder;
@@ -108,76 +109,94 @@ public class ModEvents {
             return;
         }
 
+        // Stored player data
         StaminaData staminaData = player.getData(ModData.STAMINA_DATA);
-        double newStamina = staminaData.stamina();
-        boolean newExhaustedStatus = staminaData.exhausted();
-        int newStaminaRegenDelayCounter = staminaData.regenDelay();
+        double prevStamina = staminaData.stamina();
+        PlayerStaminaStatusEnum prevPlayerStaminaStatus = staminaData.playerStaminaStatus();
+        double prevStaminaLevelToAchieveBoosted = staminaData.staminaLevelToAchieveBoosted();
+        int staminaRegenDelayCounter = staminaData.regenDelay();
         int staminaBoostedFalloffCounter = staminaData.boostedFallOffCounter();
-        double staminaLevelToAchieveBoosted = staminaData.staminaLevelToAchieveBoosted();
-        boolean newBoostedStatus = staminaData.boosted();
 
+        // Calculated player data
+        double currentStamina = prevStamina;
+        PlayerStaminaStatusEnum currentPlayerStaminaStatus = prevPlayerStaminaStatus;
+        double currentStaminaLevelToAchieveBoosted = prevStaminaLevelToAchieveBoosted;
+
+        // Attribute data
         double maxStamina = player.getAttributeValue(ModAttributes.MAX_STAMINA);
         double staminaRegen = player.getAttributeValue(ModAttributes.STAMINA_REGEN);
+        double staminaDrain = player.getAttributeValue(ModAttributes.STAMINA_DRAIN);
         double staminaRegenDelay = player.getAttributeValue(ModAttributes.STAMINA_REGEN_DELAY);
         double staminaRecoverPercent = player.getAttributeValue(ModAttributes.STAMINA_RECOVER_PERCENT);
         double staminaBoostCalculationPercent = player.getAttributeValue(ModAttributes.STAMINA_BOOST_CALCULATION_PERCENT);
         double staminaBoostedFalloffDelay = player.getAttributeValue(ModAttributes.STAMINA_BOOST_FALLOFF_DELAY);
 
-        // STAMINA REGENERATION AND DRAIN
+        // STAMINA DRAIN, DELAY, REGENERATION
         if (player.isSprinting() && (!player.isPassenger()) && (!player.isFallFlying())) {
-            // Drain stamina every tick while sprinting
-            newStamina -= player.getAttributeValue(ModAttributes.STAMINA_DRAIN);
+            // Remove stamina and set status
+            currentStamina -= staminaDrain;
+            currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Normal;
 
             // Reset regen delay counter to prepare for stopping sprint
-            newStaminaRegenDelayCounter = (int) staminaRegenDelay;
+            staminaRegenDelayCounter = (int) staminaRegenDelay;
 
             // Track if you reach boosted status
-            if (newStamina < staminaLevelToAchieveBoosted){
-                newBoostedStatus = true;
+            if (currentStamina < currentStaminaLevelToAchieveBoosted){
+                currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Boosting;
                 staminaBoostedFalloffCounter = (int) staminaBoostedFalloffDelay;
             }
 
-        } else if (newStaminaRegenDelayCounter > 0) {
+        } else if (staminaRegenDelayCounter > 0) {
             // Handles giving a "buffer" period of no stamina regen after you stop sprinting
-            newStaminaRegenDelayCounter--;
+            staminaRegenDelayCounter--;
 
             if (staminaBoostedFalloffCounter > 0)
             {
+                // Want to maintain boosted stamina status
+                currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Boosting;
                 staminaBoostedFalloffCounter -= 1;
             } else {
-                newBoostedStatus = false;
-                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostCalculationPercent);
+                if (currentPlayerStaminaStatus != PlayerStaminaStatusEnum.Exhausted) {
+                    // Moving out of exhausted should only happen in exhausted determination
+                    currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Normal;
+                    currentStaminaLevelToAchieveBoosted = currentStamina-(maxStamina*staminaBoostCalculationPercent);
+                }
             }
-
         }
         else {
             // Regen stamina every tick
-            newStamina += staminaRegen;
+            currentStamina += staminaRegen;
 
-            if (staminaBoostedFalloffCounter > 0)
-            {
-                staminaBoostedFalloffCounter -= 1;
+            if (currentPlayerStaminaStatus != PlayerStaminaStatusEnum.Exhausted ) {
+                if (staminaBoostedFalloffCounter > 0)
+                {
+                    staminaBoostedFalloffCounter -= 1;
+                } else {
+                    currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Normal;
+                    currentStaminaLevelToAchieveBoosted = currentStamina-(maxStamina*staminaBoostCalculationPercent);
+                }
             } else {
-                newBoostedStatus = false;
-                staminaLevelToAchieveBoosted = newStamina-(maxStamina*staminaBoostCalculationPercent);
+                // Skip determining regen and let exhausted determination below decide when "exhaustion" is over
+                currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Exhausted;
             }
         }
-        newStamina = Mth.clamp(newStamina, 0, maxStamina);
+        currentStamina = Mth.clamp(currentStamina, 0, maxStamina);
 
 
         // EXHAUSTION DETERMINATION
-        if (newStamina <= 0.0d) {
-            newExhaustedStatus = true;
-            if (newExhaustedStatus != staminaData.exhausted()) {
+        if (currentStamina <= 0.0d) {
+            currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Exhausted;
+            if (currentPlayerStaminaStatus != staminaData.playerStaminaStatus()) {
                 // Newly exhausted, start counter
-                newStaminaRegenDelayCounter = (int) staminaRegenDelay * ServerConfig.EXHAUSTED_REGEN_DELAY_SCALE.getAsInt();
+                staminaRegenDelayCounter = (int) staminaRegenDelay * ServerConfig.EXHAUSTED_REGEN_DELAY_SCALE.getAsInt();
             }
-        } else if (newExhaustedStatus && newStamina >= maxStamina * staminaRecoverPercent) {
-            newExhaustedStatus = false;
+        } else if (currentPlayerStaminaStatus == PlayerStaminaStatusEnum.Exhausted && currentStamina >= maxStamina * staminaRecoverPercent) {
+            // Exit exhaustion
+            currentPlayerStaminaStatus = PlayerStaminaStatusEnum.Normal;
         }
 
         // SPRINT PREVENTION
-        if (newExhaustedStatus && player.isSprinting())
+        if (currentPlayerStaminaStatus == PlayerStaminaStatusEnum.Exhausted && player.isSprinting())
         {
             // Stops current player sprinting
             player.setSprinting(false);
@@ -185,12 +204,15 @@ public class ModEvents {
         }
 
         // BOOSTED STATUS CHANGE DETERMINATION
-        boolean boostedStatusChanged = newBoostedStatus != staminaData.boosted();
+        boolean boostedStatusChanged = ((currentPlayerStaminaStatus == PlayerStaminaStatusEnum.Boosting && staminaData.playerStaminaStatus() != PlayerStaminaStatusEnum.Boosting) // Newly boosted
+                                    || (currentPlayerStaminaStatus != PlayerStaminaStatusEnum.Boosting && staminaData.playerStaminaStatus() == PlayerStaminaStatusEnum.Boosting)); // Moved off boosting
+
+        boolean exhaustedStatusChanged = ((currentPlayerStaminaStatus == PlayerStaminaStatusEnum.Exhausted && staminaData.playerStaminaStatus() != PlayerStaminaStatusEnum.Exhausted) // Newly exhausted
+                                        || (currentPlayerStaminaStatus != PlayerStaminaStatusEnum.Exhausted && staminaData.playerStaminaStatus() == PlayerStaminaStatusEnum.Exhausted)); // Moved off exhausted
 
         // APPLY/REMOVE BOOSTED BUFF
-        if (ServerConfig.ENABLED_BOOSTED.get()) {
-            if (boostedStatusChanged) {
-                if (newBoostedStatus) {
+        if (ServerConfig.ENABLED_BOOSTED.get() && boostedStatusChanged) {
+                if (currentPlayerStaminaStatus == PlayerStaminaStatusEnum.Boosting) {
                     if (!Objects.requireNonNull(player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).hasModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID)) {
                         AttributeModifier runModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_RUN_MOD_ID, ServerConfig.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                         AttributeModifier swimModifier = new AttributeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID, ServerConfig.DEFAULT_BOOSTED_SPEED_INCREASE.get(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -205,16 +227,15 @@ public class ModEvents {
                         Objects.requireNonNull(player.getAttributes().getInstance(NeoForgeMod.SWIM_SPEED)).removeModifier(StaminaDataHandler.BOOSTED_SWIM_MOD_ID);
                     }
                 }
-            }
         }
 
         // UPDATE PLAYER DATA DETERMINATION
-        if (newStamina != staminaData.stamina() || newExhaustedStatus != staminaData.exhausted()
-                || newStaminaRegenDelayCounter != staminaData.regenDelay() || boostedStatusChanged
-                || staminaLevelToAchieveBoosted != staminaData.staminaLevelToAchieveBoosted()
+        if (currentStamina != staminaData.stamina() || exhaustedStatusChanged
+                || staminaRegenDelayCounter != staminaData.regenDelay() || boostedStatusChanged
+                || currentStaminaLevelToAchieveBoosted != staminaData.staminaLevelToAchieveBoosted()
                 || staminaBoostedFalloffCounter != staminaData.boostedFallOffCounter()) {
             // This is the only thing that causes a network sync between server and client.
-            StaminaDataHandler.updateStaminaData(player, newStamina, newStaminaRegenDelayCounter, newExhaustedStatus, staminaLevelToAchieveBoosted, newBoostedStatus, staminaBoostedFalloffCounter);
+            StaminaDataHandler.updateStaminaData(player, currentStamina, staminaRegenDelayCounter, currentPlayerStaminaStatus, currentStaminaLevelToAchieveBoosted, staminaBoostedFalloffCounter);
         } // else maintain same stats
     }
 

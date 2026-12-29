@@ -16,7 +16,7 @@ public class ModData {
 
     public static final Supplier<AttachmentType<StaminaData>> STAMINA_DATA = ATTACHMENT_TYPES.register(
             "stamina_data",
-            () -> AttachmentType.builder(() -> new StaminaData(0.0d, 0, false, 0.0d, false, 0))
+            () -> AttachmentType.builder(() -> new StaminaData(0.0d, 0, PlayerStaminaStatusEnum.Normal, 0.0d, 0))
                     .serialize(StaminaData.CODEC)
                     .sync(new StaminaDataSyncHandler())
                     .build()

@@ -9,6 +9,7 @@ import dev.csilman.staminabar.command.DebugPrintStaminaCommandClient;
 import dev.csilman.staminabar.dataattachment.ModData;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -60,6 +61,10 @@ public class ModClientEvents {
                     int yPos = guiGraphics.guiHeight() - ClientConfig.Y_COORD.getAsInt();
                     int textureWidth = 101;
                     int textureHeight = 5;
+
+                    //Component staminaStatusText = Component.literal(staminaData.playerStaminaStatus().getSerializedName());
+                    //guiGraphics.drawString(Minecraft.getInstance().font, staminaStatusText, xPos, yPos-7, 0xFFFFFF);
+
                     // Copied from Minecraft's Gui.class for its experience bar rendering
                     int i = (int)maxStamina;
                     if (i > 0) {
@@ -68,35 +73,69 @@ public class ModClientEvents {
 
                         RenderSystem.enableBlend();
 
-                        if (staminaData.exhausted() && staminaData.regenDelay() > 0) {
-                            guiGraphics.blitSprite(staminaBarBackgroundDelaySprite, xPos, yPos, textureWidth, textureHeight);
-                        } else {
-                            guiGraphics.blitSprite(staminaBarBackgroundSprite, xPos, yPos, textureWidth, textureHeight);
+                        // Background
+                        switch(staminaData.playerStaminaStatus()) {
+                            case Exhausted:
+                                guiGraphics.blitSprite(staminaBarBackgroundDelaySprite, xPos, yPos, textureWidth, textureHeight);
+                                break;
+                            case Boosting:
+                            case Normal:
+                                guiGraphics.blitSprite(staminaBarBackgroundSprite, xPos, yPos, textureWidth, textureHeight);
+                                break;
                         }
 
+                        // Foreground
                         if (k > 0) {
-                            if (staminaData.exhausted())
-                            {
-                                guiGraphics.blitSprite(staminaBarProgressRedSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
-                            } else if(staminaData.boosted() && ServerConfig.ENABLED_BOOSTED.get()) {
-                                guiGraphics.blitSprite(staminaBarProgressBoostSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                            switch(staminaData.playerStaminaStatus()) {
+                                case Exhausted:
+                                    guiGraphics.blitSprite(staminaBarProgressRedSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                                    break;
+                                case Boosting:
+                                    if (ServerConfig.ENABLED_BOOSTED.get()) {
+                                        guiGraphics.blitSprite(staminaBarProgressBoostSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+                                    }
+                                    break;
+                                case Normal:
+                                    guiGraphics.blitSprite(staminaBarProgressSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+
+                                    if(player.isSprinting() && !(markerXPos <0) && (ServerConfig.ENABLED_BOOSTED.get()) &&
+                                            !(player.isFallFlying() || player.isPassenger())) {
+                                        guiGraphics.blitSprite(staminaBarBoostMarkerSprite, xPos+markerXPos-4, yPos-1, 5, 7);
+                                    }
+                                    break;
+
                             }
-                            else {
-                                guiGraphics.blitSprite(staminaBarProgressSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
-                            }
+                        }
+
+//                        if (staminaData.exhausted() && staminaData.regenDelay() > 0) {
+//                            guiGraphics.blitSprite(staminaBarBackgroundDelaySprite, xPos, yPos, textureWidth, textureHeight);
+//                        } else {
+//                            guiGraphics.blitSprite(staminaBarBackgroundSprite, xPos, yPos, textureWidth, textureHeight);
+//                        }
+//
+//                        if (k > 0) {
+//                            if (staminaData.exhausted())
+//                            {
+//                                guiGraphics.blitSprite(staminaBarProgressRedSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+//                            } else if(staminaData.boosted() && ServerConfig.ENABLED_BOOSTED.get()) {
+//                                guiGraphics.blitSprite(staminaBarProgressBoostSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+//                            }
+//                            else {
+//                                guiGraphics.blitSprite(staminaBarProgressSprite, textureWidth, textureHeight, 0, 0, xPos, yPos, k, 5);
+//                            }
 
                             // Draw boosted icon
-                            if(player.isSprinting() &&
-                                    !(markerXPos <0) &&
-                                    !(staminaData.boosted()) &&
-                                    (ServerConfig.ENABLED_BOOSTED.get()) &&
-                                    !(player.isFallFlying() || player.isPassenger())
-                            ) {
-                                // xPos is adjusted slight left (-4) to make it activate boosted when it hits the center of the sprite
-                                guiGraphics.blitSprite(staminaBarBoostMarkerSprite, xPos+markerXPos-4, yPos-1, 5, 7);
-                            }
-
-                        }
+//                            if(player.isSprinting() &&
+//                                    !(markerXPos <0) &&
+//                                    !(staminaData.boosted()) &&
+//                                    (ServerConfig.ENABLED_BOOSTED.get()) &&
+//                                    !(player.isFallFlying() || player.isPassenger())
+//                            ) {
+//                                // xPos is adjusted slight left (-4) to make it activate boosted when it hits the center of the sprite
+//                                guiGraphics.blitSprite(staminaBarBoostMarkerSprite, xPos+markerXPos-4, yPos-1, 5, 7);
+//                            }
+//
+//                        }
                         RenderSystem.disableBlend();
                     }
                 });

@@ -6,15 +6,14 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record StaminaData(double stamina, int regenDelay, boolean exhausted, double staminaLevelToAchieveBoosted, boolean boosted, int boostedFallOffCounter) {
+public record StaminaData(double stamina, int regenDelay, PlayerStaminaStatusEnum playerStaminaStatus, double staminaLevelToAchieveBoosted, int boostedFallOffCounter) {
 
     public static final Codec<StaminaData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.DOUBLE.optionalFieldOf("stamina", 0.0d).forGetter(StaminaData::stamina),
                     Codec.INT.optionalFieldOf("regen_delay", 0).forGetter(StaminaData::regenDelay),
-                    Codec.BOOL.optionalFieldOf("exhausted", false).forGetter(StaminaData::exhausted),
+                    PlayerStaminaStatusEnum.CODEC.optionalFieldOf("player_stamina_status", PlayerStaminaStatusEnum.Normal).forGetter(StaminaData::playerStaminaStatus),
                     Codec.DOUBLE.optionalFieldOf("stamina_level_to_achieve_boosted", 0.0d).forGetter(StaminaData::staminaLevelToAchieveBoosted),
-                    Codec.BOOL.optionalFieldOf("boosted", false).forGetter(StaminaData::boosted),
                     Codec.INT.optionalFieldOf("boosted_fall_off_counter", 0).forGetter(StaminaData::boostedFallOffCounter)
             ).apply(instance, StaminaData::new)
     );
@@ -23,9 +22,8 @@ public record StaminaData(double stamina, int regenDelay, boolean exhausted, dou
             StreamCodec.composite(
                     ByteBufCodecs.DOUBLE, StaminaData::stamina,
                     ByteBufCodecs.INT, StaminaData::regenDelay,
-                    ByteBufCodecs.BOOL, StaminaData::exhausted,
+                    PlayerStaminaStatusEnum.STREAM_CODEC, StaminaData::playerStaminaStatus,
                     ByteBufCodecs.DOUBLE, StaminaData::staminaLevelToAchieveBoosted,
-                    ByteBufCodecs.BOOL, StaminaData::boosted,
                     ByteBufCodecs.INT, StaminaData::boostedFallOffCounter,
                     StaminaData::new
             );

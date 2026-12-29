@@ -4,6 +4,7 @@ import dev.csilman.staminabar.ServerConfig;
 import dev.csilman.staminabar.StaminaBarMod;
 import dev.csilman.staminabar.attributes.ModAttributes;
 import dev.csilman.staminabar.dataattachment.ModData;
+import dev.csilman.staminabar.dataattachment.PlayerStaminaStatusEnum;
 import dev.csilman.staminabar.dataattachment.StaminaData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -23,9 +24,8 @@ public class StaminaDataHandler {
                 new StaminaData(
                         ServerConfig.DEFAULT_STAMINA.get(),
                         ServerConfig.DEFAULT_REGEN_DELAY.get(),
-                        false,
+                        PlayerStaminaStatusEnum.Normal,
                         0.0d,
-                        false,
                         ServerConfig.DEFAULT_BOOSTED_FALLOFF_TICKS.get()
                 )
         );
@@ -37,8 +37,8 @@ public class StaminaDataHandler {
         return (value - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
     }
 
-    public static void updateStaminaData(Player player, double newStaminaValue, int regenDelay, boolean exhausted, double staminaLevelToAchieveBoosted, boolean boosted, int boostedFalloffCounter) {
-        player.setData(ModData.STAMINA_DATA, new StaminaData(newStaminaValue, regenDelay, exhausted, staminaLevelToAchieveBoosted, boosted, boostedFalloffCounter));
+    public static void updateStaminaData(Player player, double newStaminaValue, int regenDelay, PlayerStaminaStatusEnum playerStaminaStatus, double staminaLevelToAchieveBoosted, int boostedFalloffCounter) {
+        player.setData(ModData.STAMINA_DATA, new StaminaData(newStaminaValue, regenDelay, playerStaminaStatus, staminaLevelToAchieveBoosted, boostedFalloffCounter));
     }
 
     public static void syncAttributesToConfig(Player player) {

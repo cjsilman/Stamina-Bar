@@ -1,6 +1,7 @@
 package dev.csilman.staminabar.mixin;
 
 import dev.csilman.staminabar.dataattachment.ModData;
+import dev.csilman.staminabar.dataattachment.PlayerStaminaStatusEnum;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,6 +14,6 @@ public class LocalPlayerMixin {
     private void preventSprinting(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer player = (LocalPlayer) (Object) (this);
         // Copied original and removed food restriction
-        cir.setReturnValue(player.isPassenger() || player.mayFly() || !(player.getData(ModData.STAMINA_DATA).exhausted()));
+        cir.setReturnValue(player.isPassenger() || player.mayFly() || !(player.getData(ModData.STAMINA_DATA).playerStaminaStatus() == PlayerStaminaStatusEnum.Exhausted));
     }
 }
